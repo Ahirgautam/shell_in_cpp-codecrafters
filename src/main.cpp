@@ -52,8 +52,7 @@ void handleType(std::string input)
         if (command == cmdName)
         {
             std::cout << command << " is a shell builtin" << std::endl;
-            isPrinted = true;
-            break;
+            return;
         }
     }
 
@@ -63,14 +62,11 @@ void handleType(std::string input)
         if (isExecutable(full_path))
         {
             std::cout << cmdName << " is " << full_path << std::endl;
-            isPrinted = true;
-            break;
+            return;
         }
     }
-    if (!isPrinted)
-    {
-        std::cout << cmdName << ": not found" << std::endl;
-    }
+
+    std::cout << cmdName << ": not found" << std::endl;
 }
 int main()
 {
