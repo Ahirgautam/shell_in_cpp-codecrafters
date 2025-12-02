@@ -3,6 +3,8 @@
 #include <algorithm>
 #include <vector>
 #include <sys/stat.h>
+#include <sys/wait.h>
+#include <unistd.h>
 
 #ifdef _WIN32
 constexpr char PATH_LIST_SEPARATOR = ';';
@@ -33,11 +35,30 @@ std::vector<std::string> getPathDirs()
     dirs.push_back(path.substr(start));
     return dirs;
 }
+
 bool isExecutable(const std::string &path)
 {
     struct stat st;
     return (stat(path.c_str(), &st) == 0) && (st.st_mode & S_IXUSR);
 }
+std::string findExecutable(const std::string &cmd)
+{
+    for (const std::string &dir : getPathDirs())
+    {
+        std::string fullPath = dir + "/" + cmd;
+        if (isExecutable(fullPath))
+        {
+            return fullPath;
+        }
+    }
+    return "";
+}
+std::string findFirstOcur(const std::string &str)
+{
+    int pos = str.find(" ");
+    return input.substr(0, pos + 1);
+}
+
 void handleType(std::string input)
 {
     std::string cmdName = input.substr(5);
@@ -56,14 +77,11 @@ void handleType(std::string input)
         }
     }
 
-    for (std::string dir : getPathDirs())
+    std::string execPath = findExecutable(cmdName);
+    if (!execPath.empty())
     {
-        std::string full_path = dir + "/" + cmdName;
-        if (isExecutable(full_path))
-        {
-            std::cout << cmdName << " is " << full_path << std::endl;
-            return;
-        }
+        std::cout << cmdName << " is " << execPath << std::endl;
+        return;
     }
 
     std::cout << cmdName << ": not found" << std::endl;
@@ -79,6 +97,7 @@ int main()
         std::cout << "$ ";
         std::string input;
         std::getline(std::cin, input);
+        trim(input);
 
         if (input == "exit")
         {
@@ -92,8 +111,23 @@ int main()
         {
             handleType(input);
         }
+
         else
         {
+            std::string executable = findFirstOcur(input);
+            std::string p = findExecutable(executable);
+            if (!p.empty())
+            {
+                std::vector<srd::string> args;
+                int s = 0, e;
+                while ((e = input.find(" ", s)) != std::string::npos)
+                {
+                    args.push_back(input.substr(s, e));
+                    s = e + 1;
+                }
+                pid_t pid = fork();
+                execv(executable, args);
+            }
             std::cout << input << ": command not found" << std::endl;
         }
     }
