@@ -1,5 +1,6 @@
 #include <iostream>
 #include <string>
+#include <algorithm>
 
 int main()
 {
@@ -17,6 +18,13 @@ int main()
     {
       break;
     }
-    std::cout << input << ": command not found" << std::endl;
+    else if (input.rfind("echo", 0) == 0)
+    {
+      std::cout << input.substr(5) << std::endl;
+    }
+    else
+    {
+      std::cout << input << ": command not found" << std::endl;
+    }
   }
 }
