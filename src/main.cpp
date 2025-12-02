@@ -10,5 +10,5 @@ int main()
   std::cout << "$ ";
   std::string input;
   std::cin >> input;
-  std::cout << input << " commound not found" << std::endl;
+  std::cout << input << ": commound not found" << std::endl;
 }
