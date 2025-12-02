@@ -62,7 +62,7 @@ void handleType(std::string input)
         std::string full_path = dir + "/" + cmdName;
         if (isExecutable(full_path))
         {
-            std::cout << cmdName << " is " << dir << std::endl;
+            std::cout << cmdName << " is " << full_path << std::endl;
             isPrinted = true;
             break;
         }
